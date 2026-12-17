@@ -1,0 +1,21 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Check your email | Daymark</title>
+    <link rel="stylesheet" href="{% static 'tasks/css/auth.css' %}">
+</head>
+<body>
+    <main class="auth-shell">
+        <section class="auth-card auth-status">
+            <span class="status-icon" aria-hidden="true">✉</span>
+            <p class="eyebrow">ONE LAST STEP</p>
+            <h1>Check your email.</h1>
+            <p>We sent an account activation link to <strong>{{ email }}</strong>.</p>
+            <a class="auth-button" href="{% url 'login' %}">Back to sign in</a>
+        </section>
+    </main>
+</body>
+</html>

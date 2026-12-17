@@ -1,0 +1,194 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A bright, focused planner for your tasks and goals.">
+    <title>Daymark | Your tasks</title>
+    <link rel="stylesheet" href="{% static 'tasks/css/tasks.css' %}?v=13">
+</head>
+<body>
+    <div class="page-glow page-glow-one" aria-hidden="true"></div>
+    <div class="page-glow page-glow-two" aria-hidden="true"></div>
+
+    <main class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="{% url 'task-list' %}" aria-label="Taskflow home">
+                <span class="brand-mark" aria-hidden="true">T</span>
+                <span>daymark</span>
+            </a>
+            <span class="topbar-note"><span class="live-dot"></span> Your day, thoughtfully planned</span>
+        </header>
+
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">A CLEAR PATH FORWARD</p>
+                <h1>Make today count<span>.</span></h1>
+                <p class="hero-subtitle">Collect your priorities, then give them your attention.</p>
+                <div class="dog-runway" aria-hidden="true">
+                    <span class="dog-wander">
+                        <svg class="dog-art" viewBox="0 0 64 58">
+                            <ellipse cx="32" cy="52" rx="22" ry="3" fill="rgba(0, 0, 0, .35)" />
+                            <g class="dog-bob">
+                                <path class="dog-tail" d="M15 34 Q5 29 10 21" fill="none" stroke="#000" stroke-linecap="round" stroke-width="7" />
+                                <path class="dog-tail" d="M15 34 Q5 29 10 21" fill="none" stroke="#b8773d" stroke-linecap="round" stroke-width="4" />
+                                <path d="M20 37 19 48 M32 39 32 49 M43 37 44 47" fill="none" stroke="#000" stroke-linecap="round" stroke-width="7" />
+                                <path d="M20 37 19 48 M32 39 32 49 M43 37 44 47" fill="none" stroke="#d99b59" stroke-linecap="round" stroke-width="4" />
+                                <ellipse cx="32" cy="35" rx="20" ry="12" fill="#e7b46f" stroke="#000" stroke-width="2" />
+                                <path d="M36 16 Q27 5 26 17 Q27 25 36 26Z" fill="#b8773d" stroke="#000" stroke-linejoin="round" stroke-width="2" />
+                                <path d="M48 16 Q58 6 59 18 Q58 25 49 26Z" fill="#b8773d" stroke="#000" stroke-linejoin="round" stroke-width="2" />
+                                <circle cx="43" cy="23" r="14" fill="#edc184" stroke="#000" stroke-width="2" />
+                                <ellipse cx="49" cy="29" rx="8" ry="5.5" fill="#fff0d8" stroke="#000" stroke-width="1.5" />
+                                <circle cx="39" cy="22" r="1.6" fill="#28211d" />
+                                <circle cx="47" cy="22" r="1.6" fill="#28211d" />
+                                <ellipse cx="54" cy="27" rx="2.4" ry="1.8" fill="#28211d" />
+                                <path d="M51 32 Q48 36 45 32" fill="none" stroke="#55372d" stroke-linecap="round" stroke-width="1.5" />
+                                <circle cx="37" cy="28" r="2.4" fill="#ef9b93" opacity=".8" />
+                            </g>
+                        </svg>
+                    </span>
+                </div>
+            </div>
+            <div class="date-card">
+                <span class="date-card-label">TASKS COMPLETE</span>
+                <strong>{{ completed_count }} <span>/ {{ total_count }}</span></strong>
+                <span class="date-card-caption">tasks completed</span>
+                <div class="progress-track" role="progressbar"
+                     aria-valuemin="0" aria-valuemax="{{ total_count|default:1 }}"
+                     aria-valuenow="{{ completed_count }}">
+                    <span style="width: {% if total_count %}{% widthratio completed_count total_count 100 %}{% else %}0{% endif %}%"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-grid">
+            <aside class="composer panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">CAPTURE IT</p>
+                        <h2>Add a new task</h2>
+                    </div>
+                    <span class="heading-icon" aria-hidden="true">＋</span>
+                </div>
+                <form method="post" class="task-form" id="create-task-form" action="{% url 'task-list' %}" data-api-url="{% url 'task-api-list' %}">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="form-errors">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    {% for field in form %}
+                        <div class="form-field{% if field.errors %} has-error{% endif %}">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+                        </div>
+                    {% endfor %}
+                    <button class="button button-primary create-button" type="submit">
+                        <span class="button-icon" aria-hidden="true">＋</span>
+                        <span>Create task</span>
+                        <span class="button-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <p class="form-hint">You can edit or update it anytime.</p>
+                </form>
+            </aside>
+
+            <section class="tasks-panel panel" aria-labelledby="tasks-heading">
+                <div class="tasks-heading-row">
+                    <div>
+                        <p class="eyebrow">THE PLAN</p>
+                        <h2 id="tasks-heading">Your tasks <span class="count-pill">{{ total_count }}</span></h2>
+                    </div>
+                    <div class="legend"><span class="live-dot"></span> In progress</div>
+                </div>
+
+                <div class="task-list" id="task-list">
+                    {% for task in tasks %}
+                        <article class="task-card{% if task.completed %} is-complete{% endif %}"
+                                 data-task-id="{{ task.pk }}"
+                                 data-api-url="{% url 'task-api-detail' task.pk %}">
+                            <div class="task-card-main">
+                                <button class="completion-toggle" type="button"
+                                        data-action="toggle-complete"
+                                        aria-label="{% if task.completed %}Mark {{ task.title }} incomplete{% else %}Mark {{ task.title }} complete{% endif %}"
+                                        aria-pressed="{{ task.completed|yesno:'true,false' }}">
+                                    <span aria-hidden="true">{% if task.completed %}✓{% endif %}</span>
+                                </button>
+                                <div class="task-copy">
+                                    <div class="task-title-row">
+                                        <h3 class="task-title">{{ task.title }}</h3>
+                                        <span class="priority-badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                                    </div>
+                                    {% if task.description %}
+                                        <p class="task-description">{{ task.description }}</p>
+                                    {% endif %}
+                                    <div class="task-meta">
+                                        {% if task.due_date %}
+                                            <span class="due-date">◷ {{ task.due_date|date:"M j, Y" }}</span>
+                                        {% else %}
+                                            <span class="due-date">No due date</span>
+                                        {% endif %}
+                                        {% if task.aim %}<span class="meta-detail">Aim: {{ task.aim }}</span>{% endif %}
+                                        {% if task.goal %}<span class="meta-detail">Goal: {{ task.goal }}</span>{% endif %}
+                                        {% if task.dream %}<span class="meta-detail">Dream: {{ task.dream }}</span>{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="button button-quiet" type="button" data-action="edit">Edit</button>
+                                <button class="button button-danger" type="button" data-action="delete">Delete</button>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="empty-state" id="empty-state">
+                            <div class="empty-illustration" aria-hidden="true">✦</div>
+                            <h3>Your list is a blank canvas</h3>
+                            <p>Add your first task and start building momentum.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </section>
+
+        <footer class="footer-note">A thoughtful plan leaves room for a good day.</footer>
+    </main>
+
+    <dialog class="edit-dialog" id="edit-dialog" aria-labelledby="edit-heading">
+        <form class="edit-form" id="edit-task-form">
+            <div class="dialog-heading">
+                <div>
+                    <p class="eyebrow">MAKE AN UPDATE</p>
+                    <h2 id="edit-heading">Edit task</h2>
+                </div>
+                <button class="dialog-close" type="button" data-action="close-dialog" aria-label="Close">×</button>
+            </div>
+            <div class="edit-fields">
+                <label>Task title<input name="title" required maxlength="255"></label>
+                <label>Description<textarea name="description" rows="3"></textarea></label>
+                <div class="edit-fields-two">
+                    <label>Aim<textarea name="aim" rows="2"></textarea></label>
+                    <label>Goal<textarea name="goal" rows="2"></textarea></label>
+                </div>
+                <div class="edit-fields-two">
+                    <label>Dream<textarea name="dream" rows="2"></textarea></label>
+                    <label>Due date<input name="due_date" type="date"></label>
+                </div>
+                <label>Priority
+                    <select name="priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </label>
+            </div>
+            <div class="dialog-actions">
+                <button class="button button-quiet" type="button" data-action="close-dialog">Cancel</button>
+                <button class="button button-primary" type="submit">Save changes</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    {{ tasks_data|json_script:"task-data" }}
+    <script src="{% static 'tasks/js/tasks.js' %}?v=4" defer></script>
+</body>
+</html>

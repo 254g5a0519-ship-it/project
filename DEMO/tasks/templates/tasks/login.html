@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | Daymark</title>
+    <link rel="stylesheet" href="{% static 'tasks/css/auth.css' %}">
+</head>
+<body>
+    <main class="auth-shell">
+        <section class="auth-card">
+            <a class="brand" href="{% url 'task-list' %}">
+                <span class="brand-mark">D</span>
+                <span>daymark</span>
+            </a>
+            <div class="auth-heading">
+                <p class="eyebrow">WELCOME BACK</p>
+                <h1>Sign in to your day.</h1>
+                <p>Pick up where you left off.</p>
+            </div>
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="form-errors">{{ form.non_field_errors }}</div>
+                {% endif %}
+                {% for field in form %}
+                    <label>
+                        {{ field.label }}
+                        {{ field }}
+                        {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+                    </label>
+                {% endfor %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                <button class="auth-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="auth-footer">New here? <a href="{% url 'register' %}">Create an account</a></p>
+        </section>
+    </main>
+</body>
+</html>

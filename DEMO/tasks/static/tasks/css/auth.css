@@ -1,0 +1,174 @@
+:root {
+    color-scheme: dark;
+    --ink: #f7fbff;
+    --muted: rgba(247, 251, 255, .72);
+    --line: rgba(255, 255, 255, .18);
+    --aqua: #62f0dc;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background:
+        linear-gradient(145deg, rgba(4, 18, 27, .82), rgba(15, 42, 48, .72)),
+        url("../images/bamboo-forest.jpg") center / cover fixed;
+    color: var(--ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.auth-shell {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 24px;
+}
+
+.auth-card {
+    width: min(440px, 100%);
+    padding: 34px;
+    border: 3px solid #000;
+    border-radius: 18px;
+    background: rgba(7, 27, 38, .82);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .38);
+    backdrop-filter: blur(18px);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 42px;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.brand-mark {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 3px solid #000;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #4387e8, #12bfae);
+}
+
+.auth-heading { margin-bottom: 24px; }
+.eyebrow {
+    margin: 0 0 8px;
+    color: #a7d0ff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.auth-heading h1,
+.auth-status h1 {
+    margin: 0 0 8px;
+    font-size: clamp(28px, 8vw, 38px);
+    letter-spacing: -1.5px;
+    line-height: 1.08;
+}
+
+.auth-heading p:last-child,
+.auth-status > p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.auth-form { display: grid; gap: 15px; }
+.auth-form label {
+    display: grid;
+    gap: 7px;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.auth-form input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 3px solid #000;
+    border-radius: 8px;
+    outline: none;
+    background: rgba(4, 22, 30, .48);
+    color: var(--ink);
+}
+
+.auth-form input:focus {
+    border-color: #79b4ff;
+    box-shadow: 0 0 0 3px rgba(121, 180, 255, .22);
+}
+
+.auth-form small {
+    color: var(--muted);
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+.auth-button {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 5px;
+    padding: 0 15px;
+    border: 3px solid #000;
+    border-radius: 9px;
+    background: linear-gradient(110deg, #347fe0, #12bfae 62%, #8264e8);
+    color: white;
+    cursor: pointer;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.auth-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(67, 135, 232, .24);
+}
+
+.auth-footer {
+    margin: 24px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.auth-footer a { color: var(--aqua); font-weight: 800; }
+.form-errors,
+.field-error { color: #ff9ba3; font-size: 11px; }
+
+.auth-status {
+    text-align: center;
+}
+
+.status-icon {
+    display: grid;
+    width: 58px;
+    height: 58px;
+    place-items: center;
+    margin: 0 auto 22px;
+    border: 3px solid #000;
+    border-radius: 50%;
+    background: rgba(98, 240, 220, .14);
+    color: var(--aqua);
+    font-size: 24px;
+}
+
+.auth-status .auth-button {
+    justify-content: center;
+    margin-top: 24px;
+}
+
+@media (max-width: 520px) {
+    .auth-shell { align-items: start; padding: 12px; }
+    .auth-card { margin-top: 12px; padding: 24px 20px; }
+    .brand { margin-bottom: 32px; }
+}

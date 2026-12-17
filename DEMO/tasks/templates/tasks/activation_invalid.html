@@ -1,0 +1,21 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Invalid link | Daymark</title>
+    <link rel="stylesheet" href="{% static 'tasks/css/auth.css' %}">
+</head>
+<body>
+    <main class="auth-shell">
+        <section class="auth-card auth-status">
+            <span class="status-icon" aria-hidden="true">!</span>
+            <p class="eyebrow">LINK UNAVAILABLE</p>
+            <h1>Invalid or expired link.</h1>
+            <p>Request a new account or contact support if you need help.</p>
+            <a class="auth-button" href="{% url 'register' %}">Create account</a>
+        </section>
+    </main>
+</body>
+</html>
